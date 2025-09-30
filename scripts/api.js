@@ -1,5 +1,5 @@
 // API Integration for TutorApp
-const API_BASE_URL = 'http://localhost:5001/api';
+const API_BASE_URL = 'http://localhost:5000/api';
 
 class TutorAppAPI {
   // Tutors API
@@ -71,8 +71,15 @@ class TutorAppAPI {
       });
 
       if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || 'Failed to create tutor profile');
+        let errorMessage = `HTTP ${response.status}: ${response.statusText}`;
+        try {
+          const errorData = await response.json();
+          console.error('API Error Response:', errorData);
+          errorMessage = errorData.message || errorData.title || errorMessage;
+        } catch (e) {
+          console.error('Could not parse error response:', e);
+        }
+        throw new Error(`Failed to create tutor profile: ${errorMessage}`);
       }
 
       const tutor = await response.json();
@@ -174,6 +181,22 @@ class TutorAppAPI {
       return await response.json();
     } catch (error) {
       console.error('Error creating booking:', error);
+      throw error;
+    }
+  }
+
+  // Get all bookings
+  static async getBookings() {
+    try {
+      const response = await fetch(`${API_BASE_URL}/bookings`);
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      return await response.json();
+    } catch (error) {
+      console.error('Error fetching bookings:', error);
       throw error;
     }
   }

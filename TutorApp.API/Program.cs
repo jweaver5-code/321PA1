@@ -13,7 +13,7 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowFrontend", policy =>
     {
-        policy.WithOrigins("http://localhost:8080", "http://127.0.0.1:8080", "http://localhost:3000", "http://127.0.0.1:3000", "http://localhost:5500", "http://127.0.0.1:5500", "null")
+        policy.WithOrigins("http://localhost:5001", "http://127.0.0.1:5001", "http://localhost:8080", "http://127.0.0.1:8080", "http://localhost:3000", "http://127.0.0.1:3000", "http://localhost:5500", "http://127.0.0.1:5500", "null")
               .AllowAnyHeader()
               .AllowAnyMethod()
               .AllowCredentials();
@@ -35,9 +35,17 @@ if (app.Environment.IsDevelopment())
 
 app.UseCors("AllowFrontend");
 
-// Serve static files from the parent directory (where index.html is located)
-app.UseDefaultFiles();
-app.UseStaticFiles();
+// Configure static files to serve from parent directory
+var parentDirectory = Path.Combine(Directory.GetCurrentDirectory(), "..");
+app.UseDefaultFiles(new DefaultFilesOptions
+{
+    FileProvider = new Microsoft.Extensions.FileProviders.PhysicalFileProvider(parentDirectory)
+});
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new Microsoft.Extensions.FileProviders.PhysicalFileProvider(parentDirectory),
+    RequestPath = ""
+});
 
 app.UseHttpsRedirection();
 
